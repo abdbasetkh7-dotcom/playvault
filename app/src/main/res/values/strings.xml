@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">PlayVault</string>
+    <string name="store_tagline">Curated Android Games, Direct APK Delivery</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="admin_dashboard">Admin Dashboard</string>
+    <string name="search_games_hint">Search games by title or genre…</string>
+    <string name="category_all">All</string>
+    <string name="download_apk">Download APK</string>
+    <string name="install_apk">Install APK</string>
+    <string name="downloading">Downloading…</string>
+    <string name="cancel_download">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="screenshots_title">Screenshots</string>
+    <string name="about_game">About this game</string>
+    <string name="no_games_found">No games match your search</string>
+    <string name="empty_catalog_title">The Vault is Ready</string>
+    <string name="empty_catalog_subtitle">No games have been published yet. Check back soon for new releases.</string>
+    <string name="add_game">Add Game</string>
+    <string name="edit_game">Edit Game</string>
+    <string name="delete_game">Delete Game</string>
+    <string name="confirm_delete_title">Delete Game</string>
+    <string name="confirm_delete_message">Are you sure you want to remove %1$s from the store catalog? This action cannot be undone.</string>
+</resources>

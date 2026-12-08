@@ -1,0 +1,92 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'abd.basetkh7@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidCategory(category) {
+      return category in ['Action', 'Puzzle', 'Arcade', 'Racing', 'Strategy'];
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() >= 8 &&
+             url.size() <= 1000 &&
+             url.matches('^https?://.*');
+    }
+
+    function isValidGame(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             isValidCategory(data.category) &&
+             data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+             data.size is string && data.size.size() >= 1 && data.size.size() <= 32 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 4000 &&
+             isValidUrl(data.iconUrl) &&
+             data.screenshotUrls is list &&
+             data.screenshotUrls.size() <= 10 &&
+             (data.screenshotUrls.size() == 0 || isValidUrl(data.screenshotUrls[0])) &&
+             isValidUrl(data.apkDownloadUrl) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /games/{gameId} {
+      allow get: if isSignedIn() && isValidId(gameId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(gameId) &&
+                       incoming().keys().hasAll([
+                         'title', 'category', 'version', 'size', 'description',
+                         'iconUrl', 'screenshotUrls', 'apkDownloadUrl',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'category', 'version', 'size', 'description',
+                         'iconUrl', 'screenshotUrls', 'apkDownloadUrl',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       isValidGame(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(gameId) &&
+                       isValidGame(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'category', 'version', 'size', 'description',
+                         'iconUrl', 'screenshotUrls', 'apkDownloadUrl', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(gameId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PlayVault",
+  "description": "Android Game Store to browse, search, and download games with Google Sign-In and an admin catalog dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
